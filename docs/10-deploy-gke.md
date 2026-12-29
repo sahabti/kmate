@@ -17,12 +17,14 @@ VPN user ──https://kmate.internal.example.com──▶ istio-ingressgateway 
 
 ```bash
 REG=<region>-docker.pkg.dev/<project>/<repository>/kmate
-docker buildx build --platform linux/amd64 -f deploy/docker/agent.Dockerfile -t $REG/agent:0.1.0 --push .
-docker buildx build --platform linux/amd64 -f deploy/docker/hub.Dockerfile   -t $REG/hub:0.1.0   --push .
+docker buildx build --platform linux/amd64,linux/arm64 -f deploy/docker/agent.Dockerfile -t $REG/agent:0.1.0 --push .
+docker buildx build --platform linux/amd64,linux/arm64 -f deploy/docker/hub.Dockerfile   -t $REG/hub:0.1.0   --push .
 ```
 
-Run `gcloud auth configure-docker <region>-docker.pkg.dev` once first. Build for
-`linux/amd64` explicitly when your workstation is an Apple Silicon Mac.
+Run `gcloud auth configure-docker <region>-docker.pkg.dev` once first. The
+Dockerfiles cross-compile, so an Apple Silicon Mac can publish both
+architectures without emulating the Go or pnpm builds. Pass a single
+`--platform` if the cluster is only one architecture.
 
 ## 2. Hub
 

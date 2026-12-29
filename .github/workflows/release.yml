@@ -68,14 +68,14 @@ jobs:
             org.opencontainers.image.title=kmate-${{ matrix.component }}
             org.opencontainers.image.licenses=Apache-2.0
 
-      # linux/amd64 only. Both binaries are CGO_ENABLED=0 so cross-compiling is
-      # cheap, but the Dockerfiles do not take TARGETARCH yet, and building
-      # arm64 under QEMU would emulate a full pnpm build for no current gain.
+      # linux/amd64 and linux/arm64. Build stages run on the runner
+      # (BUILDPLATFORM); Go cross-compiles with TARGETARCH. The hub web bundle
+      # is built once and reused for both images.
       - uses: docker/build-push-action@v6
         with:
           context: .
           file: deploy/docker/${{ matrix.component }}.Dockerfile
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

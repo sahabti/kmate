@@ -1,4 +1,7 @@
-FROM node:22 AS web
+# The web bundle is architecture-independent, so build it on the native
+# builder platform. A multi-arch buildx run then reuses this stage instead of
+# running pnpm once per target CPU.
+FROM --platform=$BUILDPLATFORM node:22 AS web
 WORKDIR /src/apps/web
 COPY apps/web/package.json apps/web/pnpm-lock.yaml* apps/web/pnpm-workspace.yaml* ./
 # pnpm-workspace.yaml carries allowBuilds (esbuild) so postinstall scripts are approved non-interactively
@@ -13,13 +16,14 @@ COPY .gitignore assets* /realm-assets/
 ENV KMATE_ASSETS_DIR=/realm-assets
 RUN pnpm build
 
-FROM golang:1.26 AS build
+FROM --platform=$BUILDPLATFORM golang:1.26 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 COPY --from=web /src/apps/web/dist ./internal/hub/web/dist
-RUN CGO_ENABLED=0 go build -ldflags "-s -w" -o /out/kmate-hub ./cmd/kmate-hub
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOARCH=$TARGETARCH go build -ldflags "-s -w" -o /out/kmate-hub ./cmd/kmate-hub
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/kmate-hub /kmate-hub

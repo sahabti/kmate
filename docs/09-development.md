@@ -46,10 +46,10 @@ helm upgrade --install kmate-agent deploy/helm/kmate-agent -n kmate-system --cre
 
 `make images` builds `kmate/agent` and `kmate/hub` locally. Publishing is done by
 CI (`.github/workflows/release.yml`), not by hand: every push to `main` and every
-`v*` tag builds both images and pushes them to the registry named by the
-`REGISTRY_URL` repository secret, authenticated with `REGISTRY_USERNAME` and
-`REGISTRY_PASSWORD`. Pull requests do not publish, since a fork cannot read
-secrets.
+`v*` tag builds both images for `linux/amd64` and `linux/arm64` and pushes them
+to the registry named by the `REGISTRY_URL` repository secret, authenticated
+with `REGISTRY_USERNAME` and `REGISTRY_PASSWORD`. Pull requests do not publish,
+since a fork cannot read secrets.
 
 > **Do not push a locally built hub image.** `hub.Dockerfile` copies `assets*`
 > into the build context, so a hub image built on a machine that has the Cute
